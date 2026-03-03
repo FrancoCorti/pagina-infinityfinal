@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (bloqueadoPorCooldown) {
             const segundos = Math.ceil(restanteMs / 1000);
-            btnSubmit.textContent = `Consulta enviada, contestaremos a la brevedad ${segundos}s`;
+            btnSubmit.textContent = `Espera ${segundos}s`;
         } else {
             btnSubmit.textContent = submitTextOriginal;
         }
