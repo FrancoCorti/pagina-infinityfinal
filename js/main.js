@@ -1,11 +1,15 @@
 // Esperamos a que todo el documento HTML se haya cargado
 document.addEventListener('DOMContentLoaded', () => {
+    const body = document.body;
+    requestAnimationFrame(() => {
+        body.classList.add('page-loaded');
+        body.classList.remove('preload');
+    });
     
     // ============== MENÚ HAMBURGUESA ==============
     // Seleccionamos los elementos que vamos a usar
     const mobileMenu = document.getElementById('mobile-menu');
     const navLinks = document.querySelector('.nav-links');
-    const navDropdown = document.querySelector('.nav-dropdown');
     
     // Verificar que los elementos existan antes de agregar listeners
     if (!mobileMenu) {
@@ -24,62 +28,25 @@ document.addEventListener('DOMContentLoaded', () => {
         navLinks.classList.toggle('active');
     });
 
-    // 2. Manejo especial del dropdown de Servicios en móviles
-    if (navDropdown) {
-        const dropdownLink = navDropdown.querySelector('a');
-        const dropdownMenu = navDropdown.querySelector('.dropdown-menu');
-        
-        if (dropdownLink) {
-            dropdownLink.addEventListener('click', (e) => {
-                if (window.innerWidth <= 768) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    navDropdown.classList.toggle('active');
-                }
-            });
-        }
-        
-        if (dropdownMenu) {
-            const dropdownItems = dropdownMenu.querySelectorAll('a');
-            dropdownItems.forEach(item => {
-                item.addEventListener('click', () => {
-                    if (window.innerWidth <= 768) {
-                        navDropdown.classList.remove('active');
-                        navLinks.classList.remove('active');
-                    }
-                });
-            });
-        }
-    }
-
-    // 3. Cerrar el menú cuando se hace clic en cualquier enlace (excepto Servicios en móviles)
-    const links = document.querySelectorAll('.nav-links li:not(.nav-dropdown) a');
+    // 2. Cerrar el menú cuando se hace clic en cualquier enlace
+    const links = document.querySelectorAll('.nav-links a');
     links.forEach(link => {
         link.addEventListener('click', () => {
             navLinks.classList.remove('active');
-            if (navDropdown) {
-                navDropdown.classList.remove('active');
-            }
         });
     });
 
-    // 4. Cerrar menús al redimensionar a pantalla grande
+    // 3. Cerrar menú al redimensionar a pantalla grande
     window.addEventListener('resize', () => {
         if (window.innerWidth > 768) {
             navLinks.classList.remove('active');
-            if (navDropdown) {
-                navDropdown.classList.remove('active');
-            }
         }
     });
     
-    // 5. Cerrar el menú si se hace clic afuera de él
+    // 4. Cerrar el menú si se hace clic afuera de él
     document.addEventListener('click', (e) => {
         if (!mobileMenu.contains(e.target) && !navLinks.contains(e.target)) {
             navLinks.classList.remove('active');
-            if (navDropdown) {
-                navDropdown.classList.remove('active');
-            }
         }
     });
 
@@ -91,9 +58,80 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const formConsulta = document.getElementById('form-consulta');
     const mensajeRespuesta = document.getElementById('mensaje-respuesta');
+    const btnSubmit = formConsulta ? formConsulta.querySelector('.btn-submit') : null;
+    const COOLDOWN_MS = 45000;
+    const COOLDOWN_STORAGE_KEY = 'consulta_cooldown_until';
+    const submitTextOriginal = btnSubmit ? btnSubmit.textContent : 'Enviar Consulta';
+    let isSubmitting = false;
+    let cooldownInterval = null;
+
+    function getRemainingCooldownMs() {
+        const cooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
+        const remaining = cooldownUntil - Date.now();
+        return remaining > 0 ? remaining : 0;
+    }
+
+    function actualizarEstadoBoton(restanteMs, forzarBloqueo = false) {
+        if (!btnSubmit) return;
+
+        const bloqueadoPorCooldown = restanteMs > 0;
+        const bloqueado = forzarBloqueo || bloqueadoPorCooldown;
+        btnSubmit.disabled = bloqueado;
+
+        if (forzarBloqueo) {
+            btnSubmit.textContent = 'Enviando...';
+            return;
+        }
+
+        if (bloqueadoPorCooldown) {
+            const segundos = Math.ceil(restanteMs / 1000);
+            btnSubmit.textContent = `Consulta enviada, contestaremos a la brevedad ${segundos}s`;
+        } else {
+            btnSubmit.textContent = submitTextOriginal;
+        }
+    }
+
+    function iniciarCooldown(duracionMs) {
+        const cooldownUntil = Date.now() + duracionMs;
+        localStorage.setItem(COOLDOWN_STORAGE_KEY, String(cooldownUntil));
+
+        if (cooldownInterval) {
+            clearInterval(cooldownInterval);
+        }
+
+        actualizarEstadoBoton(duracionMs);
+
+        cooldownInterval = setInterval(() => {
+            const restante = getRemainingCooldownMs();
+            actualizarEstadoBoton(restante);
+
+            if (restante <= 0) {
+                clearInterval(cooldownInterval);
+                cooldownInterval = null;
+                localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+            }
+        }, 1000);
+    }
+
+    const cooldownInicial = getRemainingCooldownMs();
+    if (cooldownInicial > 0) {
+        iniciarCooldown(cooldownInicial);
+    }
 
     formConsulta.addEventListener('submit', async (e) => {
         e.preventDefault();
+
+        if (isSubmitting) {
+            return;
+        }
+
+        const restanteCooldown = getRemainingCooldownMs();
+        if (restanteCooldown > 0) {
+            const segundos = Math.ceil(restanteCooldown / 1000);
+            mostrarMensaje(`Esperá ${segundos} segundos antes de enviar otra consulta.`, 'error');
+            actualizarEstadoBoton(restanteCooldown);
+            return;
+        }
 
         // Verificar reCAPTCHA
         const recaptchaResponse = grecaptcha.getResponse();
@@ -118,11 +156,14 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
+            isSubmitting = true;
+            actualizarEstadoBoton(0, true);
+
             // Enviar email - REEMPLAZA CON TU SERVICE ID Y TEMPLATE ID
             // Service ID: obtenerlo en https://dashboard.emailjs.com/admin
             // Template ID: crear una plantilla en el dashboard
             const response = await emailjs.send(
-                'service_wva1uh3',
+                'service_0podq7k',
                 'template_mp6i6cg',
                 templateParams
             );
@@ -131,10 +172,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 mostrarMensaje('¡Consulta enviada correctamente! Te contactaremos pronto.', 'exito');
                 formConsulta.reset();
                 grecaptcha.reset();
+                iniciarCooldown(COOLDOWN_MS);
             }
         } catch (error) {
             console.error('Error:', error);
             mostrarMensaje('Error al enviar la consulta. Intenta nuevamente.', 'error');
+            actualizarEstadoBoton(0);
+        } finally {
+            isSubmitting = false;
+
+            if (getRemainingCooldownMs() <= 0) {
+                actualizarEstadoBoton(0);
+            }
         }
     });
 
@@ -156,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     let currentIndex = 3; // Empezar en los logos reales (1, 2, 3)
     const slideWidth = 232; // 200px width + 32px gap
-    const totalLogos = 6;
+    const totalLogos = 15;
     const cloneOffset = 3;
     
     // Función para actualizar la posición
