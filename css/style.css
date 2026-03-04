@@ -110,8 +110,8 @@ header {
     top: 0;
     z-index: 1000;
     width: 100%;
-    min-height: 72px;
-    height: 72px;
+    min-height: 100px;
+    height: 100px;
 }
 
 .logo {
@@ -133,7 +133,7 @@ header {
 
 .logo-img {
     height: 100%;
-    max-height: 72px;
+    max-height: 76px;
     width: auto;
 }
 
@@ -308,7 +308,7 @@ section h2 {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
 }
 
 .card h3 {
@@ -383,12 +383,7 @@ section h2 {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    filter: grayscale(100%);
-    transition: filter 0.3s ease;
-}
-
-.carousel-slide img:hover {
-    filter: grayscale(0%);
+    filter: none;
 }
 
 .carousel-btn {
@@ -769,11 +764,34 @@ section h2 {
     padding: 5rem 5%;
 }
 
+.trabajos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
 .testimonios h2 {
     text-align: center;
     font-size: 2.5rem;
     margin-bottom: 3rem;
     color: var(--color-negro);
+}
+
+.trabajo-caso {
+    margin-bottom: 2rem;
+}
+
+.trabajo-caso:last-child {
+    margin-bottom: 0;
+}
+
+.trabajo-caso h3 {
+    text-align: left;
+    color: var(--color-rojo);
+    font-size: 1.2rem;
+    margin-bottom: 0.8rem;
 }
 
 .testimonios-wrapper {
@@ -787,10 +805,10 @@ section h2 {
 }
 
 .testimonios-container {
-    flex: 1;
+    flex: 0 0 auto;
     overflow: hidden;
     border-radius: 8px;
-    max-width: 90vw;
+    width: min(280px, 100%);
     margin: 0 auto;
 }
 
@@ -805,13 +823,13 @@ section h2 {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 320px;
-    min-width: 320px;
+    width: 100%;
+    min-width: 100%;
     background-color: var(--color-blanco);
     border-radius: 8px;
     padding: 0;
     overflow: hidden;
-    height: 240px;
+    height: 220px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -831,6 +849,7 @@ section h2 {
 .testimonio-foto {
     width: 100%;
     height: 100%;
+    position: relative;
 }
 
 .testimonio-foto img {
@@ -838,6 +857,18 @@ section h2 {
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.testimonio-etiqueta {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: var(--color-blanco);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
 }
 
 .testimonio-contenido p {
@@ -1039,6 +1070,7 @@ section h2 {
 
 .mapa-contenedor iframe {
     border-radius: 8px;
+    filter: invert(0.9) hue-rotate(180deg);
 }
 
 .foto-lugar-contenedor {
@@ -1208,6 +1240,10 @@ footer {
         font-size: 1.8rem;
     }
 
+    .trabajo-caso h3 {
+        font-size: 1rem;
+    }
+
     .hero-content h1 {
         font-size: 1.8rem;
     }
@@ -1322,6 +1358,11 @@ footer {
         margin: 0 0.5rem;
     }
 
+    .trabajos-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
     .testimonios-wrapper {
         flex-direction: column;
         gap: 1.5rem;
@@ -1329,11 +1370,12 @@ footer {
     }
 
     .testimonios-container {
+        width: 100%;
         max-width: 100%;
     }
 
     .testimonio-card {
-        width: calc(100vw - 2rem);
+        width: 100%;
         max-width: 100%;
         padding: 0;
         height: 220px;

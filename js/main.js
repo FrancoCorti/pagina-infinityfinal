@@ -250,75 +250,65 @@ document.addEventListener('DOMContentLoaded', () => {
     // Inicializar
     updateCarousel(false);
 
-    // ============== CAROUSEL DE TESTIMONIOS ==============
-    const testimoniosTrack = document.getElementById('testimonios-track');
-    const testimoniosPrev = document.getElementById('testimonios-prev');
-    const testimoniosNext = document.getElementById('testimonios-next');
-    
-    let testimoniosIndex = 3; // Empezar en los testimonios reales (1, 2, 3)
-    const totalTestimonios = 6;
-    const testimoniosCloneOffset = 3;
-    
-    // Función para obtener el ancho de la tarjeta dinámicamente
-    function getTestimonioSlideWidth() {
-        const card = document.querySelector('.testimonio-card');
-        if (card) {
-            const style = window.getComputedStyle(card);
-            const width = parseFloat(style.width);
-            const gap = 32; // gap del flex
+    // ============== CAROUSELES DE GALERÍA ==============
+    const trabajoCarouseles = document.querySelectorAll('[data-carousel]');
+
+    trabajoCarouseles.forEach((carousel) => {
+        const track = carousel.querySelector('.testimonios-track');
+        const prevBtn = carousel.querySelector('[data-action="prev"]');
+        const nextBtn = carousel.querySelector('[data-action="next"]');
+
+        if (!track || !prevBtn || !nextBtn) {
+            return;
+        }
+
+        const totalSlides = Number(track.dataset.total) || 0;
+        let currentIndex = 0;
+
+        function getSlideWidth() {
+            const card = track.querySelector('.testimonio-card');
+            if (!card) {
+                return window.innerWidth <= 768 ? window.innerWidth : 352;
+            }
+
+            const cardStyles = window.getComputedStyle(card);
+            const trackStyles = window.getComputedStyle(track);
+            const width = parseFloat(cardStyles.width);
+            const gap = parseFloat(trackStyles.columnGap || trackStyles.gap || '0');
             return width + gap;
         }
-        // Fallback para dispositivos
-        return window.innerWidth <= 768 ? window.innerWidth : 352;
-    }
-    
-    // Función para actualizar la posición sin reseteo visible
-    function updateTestimonios(animate = true) {
-        const testimonioSlideWidth = getTestimonioSlideWidth();
-        const offset = -testimoniosIndex * testimonioSlideWidth;
-        if (animate) {
-            testimoniosTrack.style.transition = 'transform 0.4s ease';
-        } else {
-            testimoniosTrack.style.transition = 'none';
+
+        function updateCarousel(animate = true) {
+            const slideWidth = getSlideWidth();
+            const offset = -currentIndex * slideWidth;
+            track.style.transition = animate ? 'transform 0.4s ease' : 'none';
+            track.style.transform = `translateX(${offset}px)`;
         }
-        testimoniosTrack.style.transform = `translateX(${offset}px)`;
-    }
-    
-    // Evento para el botón siguiente
-    testimoniosNext.addEventListener('click', () => {
-        testimoniosIndex++;
-        updateTestimonios(true);
-        
-        // Esperar a que termine la animación
-        setTimeout(() => {
-            // Si llegamos a los clones al final, resetear sin transición
-            if (testimoniosIndex >= testimoniosCloneOffset + totalTestimonios) {
-                testimoniosIndex = testimoniosCloneOffset;
-                updateTestimonios(false);
+
+        nextBtn.addEventListener('click', () => {
+            if (totalSlides <= 1) {
+                return;
             }
-        }, 400);
-    });
-    
-    // Evento para el botón anterior
-    testimoniosPrev.addEventListener('click', () => {
-        if (testimoniosIndex <= testimoniosCloneOffset) {
-            testimoniosIndex = totalTestimonios + testimoniosCloneOffset;
-            updateTestimonios(false);
-            setTimeout(() => {
-                testimoniosIndex--;
-                updateTestimonios(true);
-            }, 10);
-        } else {
-            testimoniosIndex--;
-            updateTestimonios(true);
-        }
+
+            currentIndex = (currentIndex + 1) % totalSlides;
+            updateCarousel(true);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (totalSlides <= 1) {
+                return;
+            }
+
+            currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+            updateCarousel(true);
+        });
+
+        window.addEventListener('resize', () => updateCarousel(false));
+        updateCarousel(false);
     });
     
     
     // ============== MENÚ DESPLEGABLE DE SERVICIOS ==============
     // Este código está integrado arriba en la sección del men hamburguesa
     
-    // Inicializar
-    updateTestimonios(false);
-
 });
