@@ -202,53 +202,134 @@ document.addEventListener('DOMContentLoaded', () => {
     const carouselTrack = document.getElementById('carousel-track');
     const carouselPrev = document.getElementById('carousel-prev');
     const carouselNext = document.getElementById('carousel-next');
+    const carouselWrapper = document.querySelector('.carousel-wrapper');
     
-    let currentIndex = 3; // Empezar en los logos reales (1, 2, 3)
-    const slideWidth = 232; // 200px width + 32px gap
-    const totalLogos = 15;
-    const cloneOffset = 3;
-    
-    // Función para actualizar la posición
-    function updateCarousel(animate = true) {
-        const offset = -currentIndex * slideWidth;
-        if (animate) {
-            carouselTrack.style.transition = 'transform 0.4s ease';
-        } else {
-            carouselTrack.style.transition = 'none';
+    if (carouselTrack) {
+        let currentIndex = 3; // Empezar en los logos reales 
+        const totalLogos = 15;
+        const cloneOffset = 3;
+        
+        // Variables para el auto-scroll
+        let autoScrollInterval;
+        let isAutoScrollPaused = false;
+        const autoScrollDelay = 2500; // 2.5 segundos entre cada cambio - más lento para mejor visualización
+        
+        // Función para obtener el ancho dinámicamente
+        function getSlideWidth() {
+            const slide = carouselTrack.querySelector('.carousel-slide');
+            if (slide) {
+                const slideStyles = window.getComputedStyle(slide);
+                const trackStyles = window.getComputedStyle(carouselTrack);
+                const width = parseFloat(slideStyles.width);
+                const gap = parseFloat(trackStyles.gap) || (window.innerWidth <= 768 ? 8 : 32); // gap más pequeño en móviles
+                return width + gap;
+            }
+            // Fallback responsive
+            return window.innerWidth <= 768 ? 188 : 232; // 180px + 8px gap en móviles, 200px + 32px gap en desktop
         }
-        carouselTrack.style.transform = `translateX(${offset}px)`;
+        
+        // Función para actualizar la posición
+        function updateCarousel(animate = true) {
+            const slideWidth = getSlideWidth();
+            const offset = -currentIndex * slideWidth;
+            
+            if (animate) {
+                carouselTrack.style.transition = 'transform 0.5s ease-in-out';
+            } else {
+                carouselTrack.style.transition = 'none';
+            }
+            carouselTrack.style.transform = `translateX(${offset}px)`;
+        }
+        
+        // Función para ir al siguiente slide
+        function nextSlide() {
+            currentIndex++;
+            updateCarousel(true);
+            
+            // Si llegamos a los clones al final, resetear sin que se vea
+            if (currentIndex >= cloneOffset + totalLogos) {
+                setTimeout(() => {
+                    currentIndex = cloneOffset;
+                    updateCarousel(false);
+                }, 500);
+            }
+        }
+        
+        // Función para iniciar el auto-scroll
+        function startAutoScroll() {
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+            }
+            
+            autoScrollInterval = setInterval(() => {
+                if (!isAutoScrollPaused) {
+                    nextSlide();
+                }
+            }, autoScrollDelay);
+        }
+        
+        // Función para pausar el auto-scroll
+        function pauseAutoScroll() {
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+                autoScrollInterval = null;
+            }
+        }
+        
+        // Pausar auto-scroll al hacer hover sobre el carrusel
+        if (carouselWrapper) {
+            carouselWrapper.addEventListener('mouseenter', () => {
+                isAutoScrollPaused = true;
+            });
+            
+            carouselWrapper.addEventListener('mouseleave', () => {
+                isAutoScrollPaused = false;
+            });
+        }
+        
+        // Manejo de eventos para botones (ocultos pero funcionales si se necesitan)
+        if (carouselNext) {
+            carouselNext.addEventListener('click', nextSlide);
+        }
+        
+        if (carouselPrev) {
+            carouselPrev.addEventListener('click', () => {
+                currentIndex--;
+                updateCarousel(true);
+                
+                // Si vamos antes de los logos reales, saltar a los clones al final
+                if (currentIndex < cloneOffset) {
+                    setTimeout(() => {
+                        currentIndex = cloneOffset + totalLogos - 1;
+                        updateCarousel(false);
+                    }, 500);
+                }
+            });
+        }
+        
+        // Manejar redimensionado de ventana
+        window.addEventListener('resize', () => {
+            updateCarousel(false);
+        });
+        
+        // Pausar cuando la pestaña no está activa
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                pauseAutoScroll();
+            } else {
+                startAutoScroll();
+            }
+        });
+        
+        // Inicializar carrusel después de que se cargue todo
+        setTimeout(() => {
+            updateCarousel(false);
+            startAutoScroll();
+        }, 100);
+        
+    } else {
+        console.error('Elemento carousel-track no encontrado');
     }
-    
-    // Evento para el botón siguiente
-    carouselNext.addEventListener('click', () => {
-        currentIndex++;
-        updateCarousel(true);
-        
-        // Si llegamos a los clones al final, resetear sin que se vea
-        if (currentIndex >= cloneOffset + totalLogos) {
-            setTimeout(() => {
-                currentIndex = cloneOffset;
-                updateCarousel(false);
-            }, 400);
-        }
-    });
-    
-    // Evento para el botón anterior
-    carouselPrev.addEventListener('click', () => {
-        currentIndex--;
-        updateCarousel(true);
-        
-        // Si vamos antes de los logos reales, saltar a los clones al final
-        if (currentIndex < cloneOffset) {
-            setTimeout(() => {
-                currentIndex = cloneOffset + totalLogos - 1;
-                updateCarousel(false);
-            }, 400);
-        }
-    });
-    
-    // Inicializar
-    updateCarousel(false);
 
     // ============== CAROUSELES DE GALERÍA ==============
     const trabajoCarouseles = document.querySelectorAll('[data-carousel]');

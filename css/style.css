@@ -370,7 +370,7 @@ section h2 {
 .carousel-wrapper {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center; /* Centrar el contenedor sin botones */
     gap: 2rem;
     background-color: var(--color-blanco);
     border-radius: 8px;
@@ -418,7 +418,7 @@ section h2 {
     border-radius: 50%;
     font-size: 1.5rem;
     cursor: pointer;
-    display: flex;
+    display: none; /* Ocultar botones para auto-scroll */
     align-items: center;
     justify-content: center;
     transition: background-color 0.3s ease, transform 0.2s ease;
@@ -1330,13 +1330,22 @@ footer {
     }
 
     .carousel-wrapper {
-        gap: 1rem;
-        padding: 1.5rem;
+        gap: 0.5rem;
+        padding: 1rem;
+    }
+
+    .carousel-container {
+        max-width: 180px; /* Ancho para mostrar solo un logo */
+        margin: 0 auto;
+    }
+
+    .carousel-track {
+        gap: 0.5rem; /* Gap más pequeño en móviles */
     }
 
     .carousel-slide {
-        width: 150px;
-        height: 100px;
+        width: 180px; /* Ajustar ancho para un solo logo */
+        height: 120px;
     }
 
     .carousel-btn {
